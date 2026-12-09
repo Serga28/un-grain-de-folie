@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 
 export default function Menu() {
@@ -53,7 +54,9 @@ export default function Menu() {
         borderBottom: "1px solid #ded3bf",
       }}
     >
-      <div
+      <Link
+        href="/"
+        aria-label="Retour à l'accueil"
         style={{
           display: "flex",
           alignItems: "center",
@@ -61,11 +64,12 @@ export default function Menu() {
           color: "#4d5b3e",
           fontWeight: 800,
           fontSize: "17px",
+          textDecoration: "none",
         }}
       >
         <span style={{ fontSize: "26px" }}>🌳</span>
         <span>Un Grain de Folie</span>
-      </div>
+      </Link>
 
       <div
         style={{
@@ -79,7 +83,7 @@ export default function Menu() {
           const actif = pathname === lien.href;
 
           return (
-            <a
+            <Link
               key={lien.href}
               href={lien.href}
               style={{
@@ -99,7 +103,7 @@ export default function Menu() {
             >
               <span aria-hidden="true">{lien.icon}</span>
               {lien.label}
-            </a>
+            </Link>
           );
         })}
 
