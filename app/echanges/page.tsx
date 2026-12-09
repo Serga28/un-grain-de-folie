@@ -61,12 +61,20 @@ export default function EchangesPage() {
     const parsedAmount = Number(amount);
     const parsedHours = hours === "" ? null : Number(hours);
 
-    if (!recipient || !description.trim() || !Number.isInteger(parsedAmount) || parsedAmount <= 0) {
+    if (
+      !recipient ||
+      !description.trim() ||
+      !Number.isInteger(parsedAmount) ||
+      parsedAmount <= 0
+    ) {
       setMessage("Vérifie les informations saisies.");
       return;
     }
 
-    if (parsedHours !== null && (!Number.isFinite(parsedHours) || parsedHours <= 0)) {
+    if (
+      parsedHours !== null &&
+      (!Number.isFinite(parsedHours) || parsedHours <= 0)
+    ) {
       setMessage("Le nombre d'heures doit être positif.");
       return;
     }
@@ -96,7 +104,10 @@ export default function EchangesPage() {
       return;
     }
 
-    setMessage("Échange proposé ! Il attend maintenant la confirmation de l'autre membre.");
+    setMessage(
+      "Échange proposé ! Il attend maintenant la confirmation de l'autre membre."
+    );
+
     setRecipient("");
     setDescription("");
     setHours("1");
@@ -134,7 +145,7 @@ export default function EchangesPage() {
 
         <div>
           <label htmlFor="description" className="block font-medium">
-            Description de l'échange
+            Description de l&apos;échange
           </label>
           <textarea
             id="description"
@@ -149,7 +160,7 @@ export default function EchangesPage() {
 
         <div>
           <label htmlFor="hours" className="block font-medium">
-            Nombre d'heures (facultatif)
+            Nombre d&apos;heures (facultatif)
           </label>
           <input
             id="hours"
