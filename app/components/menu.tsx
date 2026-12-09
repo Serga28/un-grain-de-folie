@@ -44,6 +44,7 @@ export default function Menu() {
       <a href="/mon-compte">Mon compte</a>
       <a href="/echanges">Échanges</a>
       <a href="/mes-echanges">Mes échanges</a>
+      <a href="/place-du-village">La place du village</a>
       <button onClick={deconnexion}>
         Déconnexion
       </button>
