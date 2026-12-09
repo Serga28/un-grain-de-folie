@@ -398,7 +398,7 @@ export default function PlaceDuVillagePage() {
 
       <p className="mt-3 text-gray-600">
         Les talents circulent, les liens se créent.
-        Découvrez les propositions des membres et les demandes d'entraide !
+        Découvrez les propositions des membres et les demandes d&apos;entraide !
       </p>
 
       {message && (
@@ -645,7 +645,7 @@ export default function PlaceDuVillagePage() {
                     </label>
 
                     <label className="block">
-                      <span className="mb-2 block font-medium">Type d'annonce</span>
+                      <span className="mb-2 block font-medium">Type d&apos;annonce</span>
                       <select
                         value={editPostType}
                         onChange={(event) =>
