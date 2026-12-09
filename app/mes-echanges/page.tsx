@@ -77,36 +77,30 @@ export default function MesEchangesPage() {
     setProcessing(id);
     setMessage("");
 
-    if (action === "confirm") {
-      const { error } = await supabase.rpc("confirm_exchange", {
-        p_exchange_id: id,
-      });
+    const functionName =
+      action === "confirm" ? "confirm_exchange" : "reject_exchange";
 
-      if (error) {
-        setMessage(error.message.includes("limite")
-          ? "Le solde du membre ne permet pas cet échange."
-          : "Impossible de confirmer cet échange.");
-        setProcessing(null);
-        return;
-      }
-    } else {
-      const { error } = await supabase
-        .from("exchanges")
-        .update({ status: "rejected" })
-        .eq("id", id)
-        .eq("recipient_id", userId)
-        .eq("status", "pending");
+    const { error } = await supabase.rpc(functionName, {
+      p_exchange_id: id,
+    });
 
-      if (error) {
-        setMessage("Impossible de refuser cet échange.");
-        setProcessing(null);
-        return;
-      }
+    if (error) {
+      setMessage(
+        action === "confirm"
+          ? error.message.includes("limite")
+            ? "Le solde du membre ne permet pas cet échange."
+            : "Impossible de confirmer cet échange."
+          : "Impossible de refuser cet échange."
+      );
+      setProcessing(null);
+      return;
     }
 
-    setMessage(action === "confirm"
-      ? "Échange confirmé ! Les soldes ont été mis à jour."
-      : "Échange refusé.");
+    setMessage(
+      action === "confirm"
+        ? "Échange confirmé ! Les soldes ont été mis à jour."
+        : "Échange refusé."
+    );
 
     await loadExchanges();
     setProcessing(null);
