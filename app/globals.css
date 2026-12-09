@@ -65,6 +65,8 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+/* Structure générale */
+
 .page {
   max-width: 1080px;
   margin: 0 auto;
@@ -108,6 +110,8 @@ a:focus-visible {
   font-weight: 700;
 }
 
+/* Titres et textes */
+
 .hero {
   display: grid;
   grid-template-columns: 1.3fr 0.7fr;
@@ -136,6 +140,14 @@ h3 {
   max-width: 650px;
 }
 
+.small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Cartes générales */
+
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -155,12 +167,6 @@ h3 {
   letter-spacing: -0.04em;
   color: var(--green);
   margin: 10px 0;
-}
-
-.small {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
 }
 
 .section {
@@ -254,7 +260,7 @@ button:hover:not(:disabled) {
   transform: translateY(-1px);
 }
 
-/* Cartes et éléments interactifs */
+/* Cartes interactives */
 
 .tile,
 .card {
@@ -266,7 +272,7 @@ button:hover:not(:disabled) {
   box-shadow: var(--shadow);
 }
 
-/* Nouvelle page d'accueil */
+/* PAGE D'ACCUEIL */
 
 .home-page {
   max-width: 1440px;
@@ -277,7 +283,7 @@ button:hover:not(:disabled) {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: 540px;
+  min-height: 580px;
   display: grid;
   grid-template-columns: 1.25fr 0.75fr;
   align-items: center;
@@ -303,6 +309,7 @@ button:hover:not(:disabled) {
 }
 
 .home-hero-overlay {
+  z-index: -1;
   background: linear-gradient(
     90deg,
     rgba(244, 237, 223, 0.76) 0%,
@@ -310,10 +317,10 @@ button:hover:not(:disabled) {
     rgba(244, 237, 223, 0.08) 100%
   );
 }
-}
 
 .home-hero-copy {
   max-width: 680px;
+  padding-bottom: 65px;
 }
 
 .home-eyebrow {
@@ -365,11 +372,13 @@ button:hover:not(:disabled) {
   color: var(--green-dark);
 }
 
+/* Panneau des Graines */
+
 .home-graines-card {
   width: 100%;
   max-width: 390px;
   justify-self: end;
-  padding: 28px;
+  padding: 22px 26px;
   border: 1px solid var(--border);
   border-radius: 24px;
   background: rgba(255, 250, 241, 0.97);
@@ -393,9 +402,9 @@ button:hover:not(:disabled) {
 }
 
 .home-stat {
-  margin: 20px 0 8px;
+  margin: 12px 0 6px;
   color: var(--green);
-  font-size: 54px;
+  font-size: 50px;
   font-weight: 800;
   letter-spacing: -0.05em;
 }
@@ -413,7 +422,7 @@ button:hover:not(:disabled) {
 
 .home-card-separator {
   height: 1px;
-  margin: 22px 0;
+  margin: 16px 0;
   background: var(--border);
 }
 
@@ -434,6 +443,8 @@ button:hover:not(:disabled) {
   font-size: 13px;
   font-weight: 700;
 }
+
+/* Les trois cartes de présentation */
 
 .home-features {
   display: grid;
@@ -482,6 +493,8 @@ button:hover:not(:disabled) {
   line-height: 1.6;
 }
 
+/* Bandeau d'information */
+
 .home-notice {
   display: flex;
   align-items: center;
@@ -511,6 +524,8 @@ button:hover:not(:disabled) {
   line-height: 1.6;
 }
 
+/* Pied de page */
+
 .home-footer {
   display: flex;
   align-items: center;
@@ -535,7 +550,7 @@ button:hover:not(:disabled) {
   font-size: 25px;
 }
 
-/* Adaptation aux écrans mobiles */
+/* Adaptation aux écrans intermédiaires */
 
 @media (max-width: 900px) {
   .home-hero {
@@ -556,6 +571,8 @@ button:hover:not(:disabled) {
     left: 30px;
   }
 }
+
+/* Adaptation aux téléphones */
 
 @media (max-width: 760px) {
   .hero {
@@ -594,10 +611,14 @@ button:hover:not(:disabled) {
   .home-hero-overlay {
     background: linear-gradient(
       180deg,
-      rgba(244, 237, 223, 0.94) 0%,
-      rgba(244, 237, 223, 0.88) 58%,
-      rgba(244, 237, 223, 0.55) 100%
+      rgba(244, 237, 223, 0.91) 0%,
+      rgba(244, 237, 223, 0.84) 58%,
+      rgba(244, 237, 223, 0.48) 100%
     );
+  }
+
+  .home-hero-copy {
+    padding-bottom: 0;
   }
 
   .home-hero h1 {
@@ -649,66 +670,13 @@ button:hover:not(:disabled) {
   }
 }
 
+/* Respect des préférences de réduction des animations */
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-/* Finitions de la page d'accueil */
-
-/* Une photographie plus lumineuse, mais avec davantage de couleurs */
-.home-hero-overlay {
-  background: linear-gradient(
-    90deg,
-    rgba(244, 237, 223, 0.86) 0%,
-    rgba(244, 237, 223, 0.72) 43%,
-    rgba(244, 237, 223, 0.10) 100%
-  );
-}
-
-/* Un peu plus d'espace pour séparer les deux bandeaux */
-.home-hero {
-  min-height: 580px;
-}
-
-.home-hero-copy {
-  padding-bottom: 65px;
-}
-
-/* Un panneau des Graines plus compact */
-.home-graines-card {
-  padding: 22px 26px;
-}
-
-.home-stat {
-  margin: 12px 0 6px;
-  font-size: 50px;
-}
-
-.home-card-separator {
-  margin: 16px 0;
-}
-
-/* Ajustements sur téléphone */
-@media (max-width: 760px) {
-  .home-hero {
-    min-height: auto;
-  }
-
-  .home-hero-copy {
-    padding-bottom: 0;
-  }
-
-  .home-hero-overlay {
-    background: linear-gradient(
-      180deg,
-      rgba(244, 237, 223, 0.91) 0%,
-      rgba(244, 237, 223, 0.84) 58%,
-      rgba(244, 237, 223, 0.48) 100%
-    );
   }
 }
