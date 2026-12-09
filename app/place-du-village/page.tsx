@@ -8,10 +8,13 @@ type Post = {
   id: string;
   created_by: string;
   category: "product" | "service";
+  post_type: "offer" | "request";
   title: string;
   description: string;
   amount: number | null;
   availability: string | null;
+  people_needed: number | null;
+  duration_hours: number | null;
   status: "open" | "closed";
   created_at: string;
 };
@@ -36,10 +39,13 @@ export default function PlaceDuVillagePage() {
   const [message, setMessage] = useState("");
 
   const [category, setCategory] = useState<"product" | "service">("product");
+  const [postType, setPostType] = useState<"offer" | "request">("offer");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [availability, setAvailability] = useState("");
+  const [peopleNeeded, setPeopleNeeded] = useState("2");
+  const [durationHours, setDurationHours] = useState("2");
 
   const [showForm, setShowForm] = useState(false);
   const [filter, setFilter] = useState("all");
@@ -47,10 +53,13 @@ export default function PlaceDuVillagePage() {
 
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
   const [editCategory, setEditCategory] = useState<"product" | "service">("product");
+  const [editPostType, setEditPostType] = useState<"offer" | "request">("offer");
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
   const [editAmount, setEditAmount] = useState("");
   const [editAvailability, setEditAvailability] = useState("");
+  const [editPeopleNeeded, setEditPeopleNeeded] = useState("");
+  const [editDurationHours, setEditDurationHours] = useState("");
 
   async function loadData() {
     const { data: userData } = await supabase.auth.getUser();
@@ -99,6 +108,62 @@ export default function PlaceDuVillagePage() {
     return parsed;
   }
 
+  function parsePeople(value: string): number | null | undefined {
+    if (value.trim() === "") return null;
+
+    const parsed = Number(value);
+
+    if (!Number.isInteger(parsed) || parsed < 1) return undefined;
+
+    return parsed;
+  }
+
+  function parseDuration(value: string): number | null | undefined {
+    if (value.trim() === "") return null;
+
+    const parsed = Number(value);
+
+    if (!Number.isFinite(parsed) || parsed <= 0) return undefined;
+
+    return parsed;
+  }
+
+  function validateRequest(
+    type: "offer" | "request",
+    cat: "product" | "service",
+    people: string,
+    duration: string
+  ) {
+    if (type !== "request" || cat !== "service") {
+      return { people: null, duration: null, error: "" };
+    }
+
+    const parsedPeople = parsePeople(people);
+    const parsedDuration = parseDuration(duration);
+
+    if (parsedPeople === undefined || parsedPeople === null) {
+      return {
+        people: null,
+        duration: null,
+        error: "Indique le nombre de personnes recherchées.",
+      };
+    }
+
+    if (parsedDuration === undefined || parsedDuration === null) {
+      return {
+        people: null,
+        duration: null,
+        error: "Indique la durée estimée de l'aide.",
+      };
+    }
+
+    return {
+      people: parsedPeople,
+      duration: parsedDuration,
+      error: "",
+    };
+  }
+
   async function publishPost(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
@@ -111,7 +176,19 @@ export default function PlaceDuVillagePage() {
     const parsedAmount = parseAmount(amount);
 
     if (parsedAmount === undefined) {
-      setMessage("Le prix doit être un nombre entier positif ou nul.");
+      setMessage("Le montant doit être un nombre entier positif ou nul.");
+      return;
+    }
+
+    const requestDetails = validateRequest(
+      postType,
+      category,
+      peopleNeeded,
+      durationHours
+    );
+
+    if (requestDetails.error) {
+      setMessage(requestDetails.error);
       return;
     }
 
@@ -120,10 +197,13 @@ export default function PlaceDuVillagePage() {
     const { error } = await supabase.from("marketplace_posts").insert({
       created_by: userId,
       category,
+      post_type: postType,
       title: title.trim(),
       description: description.trim(),
       amount: parsedAmount,
       availability: availability.trim() || null,
+      people_needed: requestDetails.people,
+      duration_hours: requestDetails.duration,
     });
 
     if (error) {
@@ -136,6 +216,10 @@ export default function PlaceDuVillagePage() {
     setDescription("");
     setAmount("");
     setAvailability("");
+    setPeopleNeeded("2");
+    setDurationHours("2");
+    setPostType("offer");
+    setCategory("product");
     setShowForm(false);
     setMessage("Ton annonce a bien été publiée !");
     await loadData();
@@ -159,7 +243,7 @@ export default function PlaceDuVillagePage() {
       if (error) {
         setMessage("Impossible de retirer ton intérêt.");
       } else {
-        setMessage("Ton intérêt a été retiré.");
+        setMessage("Ta réponse a été retirée.");
       }
     } else {
       const { error } = await supabase
@@ -167,9 +251,9 @@ export default function PlaceDuVillagePage() {
         .insert({ post_id: postId, user_id: userId });
 
       if (error) {
-        setMessage("Impossible d'enregistrer ton intérêt.");
+        setMessage("Impossible d'enregistrer ta réponse.");
       } else {
-        setMessage("Tu manifestes ton intérêt pour cette annonce !");
+        setMessage("Ta réponse a bien été enregistrée !");
       }
     }
 
@@ -200,10 +284,13 @@ export default function PlaceDuVillagePage() {
   function startEditing(post: Post) {
     setEditingPostId(post.id);
     setEditCategory(post.category);
+    setEditPostType(post.post_type ?? "offer");
     setEditTitle(post.title);
     setEditDescription(post.description);
     setEditAmount(post.amount === null ? "" : String(post.amount));
     setEditAvailability(post.availability ?? "");
+    setEditPeopleNeeded(post.people_needed === null ? "" : String(post.people_needed));
+    setEditDurationHours(post.duration_hours === null ? "" : String(post.duration_hours));
     setMessage("");
   }
 
@@ -220,7 +307,19 @@ export default function PlaceDuVillagePage() {
     const parsedAmount = parseAmount(editAmount);
 
     if (parsedAmount === undefined) {
-      setMessage("Le prix doit être un nombre entier positif ou nul.");
+      setMessage("Le montant doit être un nombre entier positif ou nul.");
+      return;
+    }
+
+    const requestDetails = validateRequest(
+      editPostType,
+      editCategory,
+      editPeopleNeeded,
+      editDurationHours
+    );
+
+    if (requestDetails.error) {
+      setMessage(requestDetails.error);
       return;
     }
 
@@ -231,10 +330,13 @@ export default function PlaceDuVillagePage() {
       .from("marketplace_posts")
       .update({
         category: editCategory,
+        post_type: editPostType,
         title: editTitle.trim(),
         description: editDescription.trim(),
         amount: parsedAmount,
         availability: editAvailability.trim() || null,
+        people_needed: requestDetails.people,
+        duration_hours: requestDetails.duration,
       })
       .eq("id", editingPostId)
       .eq("created_by", userId);
@@ -296,7 +398,7 @@ export default function PlaceDuVillagePage() {
 
       <p className="mt-3 text-gray-600">
         Les talents circulent, les liens se créent.
-        Découvrez les propositions des membres et faites-vous connaître !
+        Découvrez les propositions des membres et les demandes d'entraide !
       </p>
 
       {message && (
@@ -334,11 +436,33 @@ export default function PlaceDuVillagePage() {
           </label>
 
           <label className="block">
+            <span className="mb-2 block font-medium">Que souhaites-tu faire ?</span>
+            <select
+              value={postType}
+              onChange={(event) =>
+                setPostType(event.target.value as "offer" | "request")
+              }
+              className="w-full rounded-lg border p-3"
+            >
+              <option value="offer">
+                {category === "product" ? "Je propose un produit" : "Je propose un service"}
+              </option>
+              <option value="request">
+                {category === "product" ? "Je recherche un produit" : "Je demande de l'aide"}
+              </option>
+            </select>
+          </label>
+
+          <label className="block">
             <span className="mb-2 block font-medium">Titre</span>
             <input
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              placeholder="Ex. Empanadas maison"
+              placeholder={
+                category === "service" && postType === "request"
+                  ? "Ex. Recherche de personnes pour planter mes semis"
+                  : "Ex. Empanadas maison"
+              }
               required
               maxLength={100}
               className="w-full rounded-lg border p-3"
@@ -350,7 +474,7 @@ export default function PlaceDuVillagePage() {
             <textarea
               value={description}
               onChange={(event) => setDescription(event.target.value)}
-              placeholder="Décris ce que tu proposes..."
+              placeholder="Décris ce que tu proposes ou ce dont tu as besoin..."
               required
               rows={4}
               maxLength={2000}
@@ -358,9 +482,47 @@ export default function PlaceDuVillagePage() {
             />
           </label>
 
+          {category === "service" && postType === "request" && (
+            <>
+              <label className="block">
+                <span className="mb-2 block font-medium">
+                  Nombre de personnes recherchées
+                </span>
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={peopleNeeded}
+                  onChange={(event) => setPeopleNeeded(event.target.value)}
+                  required
+                  className="w-full rounded-lg border p-3"
+                />
+              </label>
+
+              <label className="block">
+                <span className="mb-2 block font-medium">
+                  Durée estimée (heures)
+                </span>
+                <input
+                  type="number"
+                  min="0.5"
+                  step="0.5"
+                  value={durationHours}
+                  onChange={(event) => setDurationHours(event.target.value)}
+                  required
+                  className="w-full rounded-lg border p-3"
+                />
+              </label>
+            </>
+          )}
+
           <label className="block">
             <span className="mb-2 block font-medium">
-              Prix en Graines (facultatif)
+              {category === "service" && postType === "request"
+                ? "Rémunération proposée (Graines par heure)"
+                : category === "product" && postType === "request"
+                  ? "Budget proposé (Graines, facultatif)"
+                  : "Prix proposé en Graines (facultatif)"}
             </span>
             <input
               type="number"
@@ -431,13 +593,34 @@ export default function PlaceDuVillagePage() {
 
             const isOwner = post.created_by === userId;
             const isEditing = editingPostId === post.id;
+            const isRequest = post.post_type === "request";
+
+            const responseLabel =
+              post.category === "service" && isRequest
+                ? "Volontaires"
+                : post.category === "product" && isRequest
+                  ? "Membres pouvant proposer"
+                  : "Personnes intéressées";
+
+            const actionLabel =
+              post.category === "service" && isRequest
+                ? interested ? "Je ne peux plus aider" : "Je peux aider"
+                : post.category === "product" && isRequest
+                  ? interested ? "Retirer ma proposition" : "Je peux proposer"
+                  : interested ? "Je ne suis plus intéressé(e)" : "Je suis intéressé(e)";
 
             return (
               <article key={post.id} className="rounded-xl border p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded-full bg-gray-100 px-3 py-1 text-sm">
-                    {post.category === "product" ? "🥕 Produit" : "🛠️ Service"}
-                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    <span className="rounded-full bg-gray-100 px-3 py-1 text-sm">
+                      {post.category === "product" ? "🥕 Produit" : "🛠️ Service"}
+                    </span>
+                    <span className="rounded-full bg-gray-100 px-3 py-1 text-sm">
+                      {isRequest ? "🔎 Recherche" : "🤝 Proposition"}
+                    </span>
+                  </div>
+
                   <span className="text-sm text-gray-600">
                     {post.status === "open" ? "Annonce ouverte" : "Clôturée"}
                   </span>
@@ -458,6 +641,24 @@ export default function PlaceDuVillagePage() {
                       >
                         <option value="product">Produits</option>
                         <option value="service">Services</option>
+                      </select>
+                    </label>
+
+                    <label className="block">
+                      <span className="mb-2 block font-medium">Type d'annonce</span>
+                      <select
+                        value={editPostType}
+                        onChange={(event) =>
+                          setEditPostType(event.target.value as "offer" | "request")
+                        }
+                        className="w-full rounded-lg border p-3"
+                      >
+                        <option value="offer">
+                          {editCategory === "product" ? "Je propose un produit" : "Je propose un service"}
+                        </option>
+                        <option value="request">
+                          {editCategory === "product" ? "Je recherche un produit" : "Je demande de l'aide"}
+                        </option>
                       </select>
                     </label>
 
@@ -484,9 +685,47 @@ export default function PlaceDuVillagePage() {
                       />
                     </label>
 
+                    {editCategory === "service" && editPostType === "request" && (
+                      <>
+                        <label className="block">
+                          <span className="mb-2 block font-medium">
+                            Nombre de personnes recherchées
+                          </span>
+                          <input
+                            type="number"
+                            min="1"
+                            step="1"
+                            value={editPeopleNeeded}
+                            onChange={(event) => setEditPeopleNeeded(event.target.value)}
+                            required
+                            className="w-full rounded-lg border p-3"
+                          />
+                        </label>
+
+                        <label className="block">
+                          <span className="mb-2 block font-medium">
+                            Durée estimée (heures)
+                          </span>
+                          <input
+                            type="number"
+                            min="0.5"
+                            step="0.5"
+                            value={editDurationHours}
+                            onChange={(event) => setEditDurationHours(event.target.value)}
+                            required
+                            className="w-full rounded-lg border p-3"
+                          />
+                        </label>
+                      </>
+                    )}
+
                     <label className="block">
                       <span className="mb-2 block font-medium">
-                        Prix en Graines (facultatif)
+                        {editCategory === "service" && editPostType === "request"
+                          ? "Rémunération proposée (Graines par heure)"
+                          : editCategory === "product" && editPostType === "request"
+                            ? "Budget proposé (Graines)"
+                            : "Prix proposé en Graines"}
                       </span>
                       <input
                         type="number"
@@ -532,14 +771,30 @@ export default function PlaceDuVillagePage() {
                     <h2 className="mt-4 text-xl font-bold">{post.title}</h2>
 
                     <p className="mt-2 text-sm text-gray-600">
-                      Proposé par {memberName(post.created_by)}
+                      {isRequest ? "Recherche publiée par " : "Proposé par "}
+                      {memberName(post.created_by)}
                     </p>
 
                     <p className="mt-4 whitespace-pre-wrap">{post.description}</p>
 
+                    {post.category === "service" && isRequest && (
+                      <div className="mt-3 space-y-1">
+                        <p>
+                          **Personnes recherchées :** {post.people_needed}
+                        </p>
+                        <p>
+                          **Durée estimée :** {post.duration_hours} heure(s)
+                        </p>
+                      </div>
+                    )}
+
                     {post.amount !== null && (
                       <p className="mt-3 font-semibold">
-                        Prix proposé : {post.amount} Graines
+                        {post.category === "service" && isRequest
+                          ? `Rémunération proposée : ${post.amount} Graines par heure`
+                          : post.category === "product" && isRequest
+                            ? `Budget proposé : ${post.amount} Graines`
+                            : `Prix proposé : ${post.amount} Graines`}
                       </p>
                     )}
 
@@ -553,7 +808,7 @@ export default function PlaceDuVillagePage() {
 
                 <div className="mt-5 border-t pt-4">
                   <p className="font-semibold">
-                    Personnes intéressées ({postInterests.length})
+                    {responseLabel} ({postInterests.length})
                   </p>
 
                   {postInterests.length > 0 ? (
@@ -575,9 +830,7 @@ export default function PlaceDuVillagePage() {
                     disabled={processing === post.id}
                     className="mt-4 rounded-lg bg-green-800 px-4 py-2 text-white disabled:opacity-50"
                   >
-                    {interested
-                      ? "Je ne suis plus intéressé(e)"
-                      : "Je suis intéressé(e)"}
+                    {actionLabel}
                   </button>
                 )}
 
