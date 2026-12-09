@@ -657,3 +657,58 @@ button:hover:not(:disabled) {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Finitions de la page d'accueil */
+
+/* Une photographie plus lumineuse, mais avec davantage de couleurs */
+.home-hero-overlay {
+  background: linear-gradient(
+    90deg,
+    rgba(244, 237, 223, 0.86) 0%,
+    rgba(244, 237, 223, 0.72) 43%,
+    rgba(244, 237, 223, 0.10) 100%
+  );
+}
+
+/* Un peu plus d'espace pour séparer les deux bandeaux */
+.home-hero {
+  min-height: 580px;
+}
+
+.home-hero-copy {
+  padding-bottom: 65px;
+}
+
+/* Un panneau des Graines plus compact */
+.home-graines-card {
+  padding: 22px 26px;
+}
+
+.home-stat {
+  margin: 12px 0 6px;
+  font-size: 50px;
+}
+
+.home-card-separator {
+  margin: 16px 0;
+}
+
+/* Ajustements sur téléphone */
+@media (max-width: 760px) {
+  .home-hero {
+    min-height: auto;
+  }
+
+  .home-hero-copy {
+    padding-bottom: 0;
+  }
+
+  .home-hero-overlay {
+    background: linear-gradient(
+      180deg,
+      rgba(244, 237, 223, 0.91) 0%,
+      rgba(244, 237, 223, 0.84) 58%,
+      rgba(244, 237, 223, 0.48) 100%
+    );
+  }
+}
