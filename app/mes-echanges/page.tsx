@@ -198,7 +198,7 @@ export default function MesEchangesPage() {
 
         {proposed.length === 0 ? (
           <p className="mt-3 text-gray-600">
-            Vous n'avez encore proposé aucun échange.
+            Vous n&apos;avez encore proposé aucun échange.
           </p>
         ) : (
           <div className="mt-4 space-y-3">
