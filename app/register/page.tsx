@@ -5,6 +5,7 @@ import { useState } from "react";
 
 export default function RegisterPage() {
   const [code, setCode] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -26,6 +27,7 @@ export default function RegisterPage() {
         },
         body: JSON.stringify({
           code,
+          displayName,
           email,
           password,
         }),
@@ -34,9 +36,7 @@ export default function RegisterPage() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          result.error || "Une erreur est survenue."
-        );
+        throw new Error(result.error || "Une erreur est survenue.");
       }
 
       setSuccess(true);
@@ -45,6 +45,7 @@ export default function RegisterPage() {
       );
 
       setCode("");
+      setDisplayName("");
       setPassword("");
     } catch (error) {
       setMessage(
@@ -68,7 +69,7 @@ export default function RegisterPage() {
       </h2>
 
       <p className="mt-2 text-gray-600">
-        Entre ton code d&apos;invitation pour créer ton compte.
+        Entre tes informations pour créer ton compte.
       </p>
 
       <form onSubmit={register} className="mt-6 space-y-4">
@@ -84,6 +85,21 @@ export default function RegisterPage() {
             onChange={(event) => setCode(event.target.value)}
             className="w-full rounded-lg border px-3 py-2"
             placeholder="Ton code d'invitation"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="displayName" className="block font-medium">
+            Nom et prénom
+          </label>
+          <input
+            id="displayName"
+            type="text"
+            required
+            value={displayName}
+            onChange={(event) => setDisplayName(event.target.value)}
+            className="w-full rounded-lg border px-3 py-2"
+            placeholder="Dupont Marie"
           />
         </div>
 
@@ -130,10 +146,7 @@ export default function RegisterPage() {
       </form>
 
       {message && (
-        <p
-          role="status"
-          className="mt-5 rounded-lg border p-3"
-        >
+        <p role="status" className="mt-5 rounded-lg border p-3">
           {message}
         </p>
       )}
