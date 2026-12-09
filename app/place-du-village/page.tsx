@@ -376,7 +376,7 @@ export default function PlaceDuVillagePage() {
                     </p>
                   ) : (
                     <p className="mt-2 text-sm text-gray-500">
-                      Personne ne s'est encore manifesté.
+                      Personne ne s&apos;est encore manifesté.
                     </p>
                   )}
                 </div>
