@@ -19,7 +19,12 @@ export async function POST(request: Request) {
     const password =
       typeof body.password === "string" ? body.password : "";
 
-    if (!code || !email || !password) {
+    const displayName =
+      typeof body.displayName === "string"
+        ? body.displayName.trim()
+        : "";
+
+    if (!code || !email || !password || !displayName) {
       return NextResponse.json(
         { error: "Tous les champs sont obligatoires." },
         { status: 400 }
@@ -28,14 +33,11 @@ export async function POST(request: Request) {
 
     if (password.length < 12) {
       return NextResponse.json(
-        {
-          error: "Le mot de passe doit contenir au moins 12 caractères.",
-        },
+        { error: "Le mot de passe doit contenir au moins 12 caractères." },
         { status: 400 }
       );
     }
 
-    // Réserver l'invitation
     const { data: reservation, error: reserveError } =
       await supabaseAdmin.rpc("reserve_invitation", {
         p_code: code,
@@ -60,12 +62,14 @@ export async function POST(request: Request) {
       );
     }
 
-    // Créer le compte
     const { data: userData, error: createError } =
       await supabaseAdmin.auth.admin.createUser({
         email,
         password,
         email_confirm: true,
+        user_metadata: {
+          display_name: displayName,
+        },
       });
 
     if (createError || !userData.user) {
@@ -83,10 +87,8 @@ export async function POST(request: Request) {
       );
     }
 
-    // Récupérer l'identifiant du nouveau membre
     const userId = userData.user.id;
 
-    // Valider définitivement l'invitation
     const { data: finalized, error: finalizeError } =
       await supabaseAdmin.rpc("finalize_invitation", {
         p_reservation_id: reservationId,
@@ -95,10 +97,7 @@ export async function POST(request: Request) {
       });
 
     if (finalizeError || finalized !== true) {
-      console.error(
-        "Erreur de validation de l'invitation :",
-        finalizeError
-      );
+      console.error("Erreur de validation de l'invitation :", finalizeError);
 
       await supabaseAdmin.auth.admin.deleteUser(userId);
 
@@ -114,8 +113,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message:
-        "Compte créé avec succès. Tu peux maintenant te connecter.",
+      message: "Compte créé avec succès. Tu peux maintenant te connecter.",
     });
   } catch (error) {
     console.error("Erreur d'inscription :", error);
