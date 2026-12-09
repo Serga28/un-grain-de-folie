@@ -303,13 +303,13 @@ button:hover:not(:disabled) {
 }
 
 .home-hero-overlay {
-  z-index: -1;
   background: linear-gradient(
     90deg,
-    rgba(244, 237, 223, 0.96) 0%,
-    rgba(244, 237, 223, 0.88) 43%,
-    rgba(244, 237, 223, 0.24) 100%
+    rgba(244, 237, 223, 0.76) 0%,
+    rgba(244, 237, 223, 0.62) 43%,
+    rgba(244, 237, 223, 0.08) 100%
   );
+}
 }
 
 .home-hero-copy {
