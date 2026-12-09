@@ -88,13 +88,14 @@ export default function Home() {
         </article>
 
         <article className="home-feature">
-          <div className="home-feature-icon">🧭</div>
-          <h3>Faire vivre le collectif</h3>
-          <p>
-            Un réseau privé où les besoins et les savoir-faire se rencontrent,
-            sans conversion en euros.
-          </p>
-        </article>
+  <div className="home-feature-icon">🤝</div>
+  <h3>Échanger des produits et des services</h3>
+  <p>
+    Proposez ou recherchez des objets, des produits,
+    des savoir-faire et des services. Chacun peut partager
+    ses ressources et trouver ce dont il a besoin.
+  </p>
+</article>
 
       </section>
 
