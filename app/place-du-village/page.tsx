@@ -386,7 +386,7 @@ export default function PlaceDuVillagePage() {
 
   if (loading) {
     return (
-      <main className="mx-auto max-w-3xl px-6 py-12">
+      <main className="page village-page">
         Chargement de la place du village...
       </main>
     );
