@@ -393,7 +393,217 @@ export default function PlaceDuVillagePage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
+    <main className="village-page">
+
+      <style jsx global>{`
+        .village-page {
+          width: min(100% - 40px, 1080px);
+          margin: 0 auto;
+          padding: 48px 0 64px;
+          color: #403b32;
+        }
+        .village-page h1 {
+          margin: 0;
+          color: #403b32;
+          font-family: Georgia, "Times New Roman", serif;
+          font-size: clamp(2.1rem, 4vw, 3.2rem);
+          line-height: 1.12;
+          letter-spacing: -0.035em;
+        }
+        .village-page > p:first-of-type {
+          max-width: 720px;
+          margin: 14px 0 28px;
+          color: #766f62;
+          font-size: 1.08rem;
+          line-height: 1.7;
+        }
+        .village-page button {
+          min-height: 44px;
+          border: 1px solid #687653;
+          border-radius: 12px;
+          background: #687653;
+          color: #fffaf1;
+          padding: 10px 18px;
+          font-weight: 650;
+          cursor: pointer;
+          transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+        }
+        .village-page button:hover:not(:disabled) {
+          background: #4d5b3e;
+          box-shadow: 0 5px 14px rgba(67,55,39,.12);
+          transform: translateY(-1px);
+        }
+        .village-page button:disabled {
+          opacity: .55;
+          cursor: wait;
+        }
+        .village-page > button:first-of-type {
+          margin-top: 4px;
+          padding: 13px 22px;
+          border-radius: 14px;
+          box-shadow: 0 6px 16px rgba(77,91,62,.16);
+        }
+        .village-page form {
+          margin-top: 22px;
+          padding: 26px;
+          border: 1px solid #ded3bf;
+          border-radius: 20px;
+          background: #fffaf1;
+          box-shadow: 0 10px 28px rgba(67,55,39,.07);
+        }
+        .village-page form h2 {
+          margin: 0 0 18px;
+          color: #4d5b3e;
+          font-family: Georgia, "Times New Roman", serif;
+          font-size: 1.55rem;
+        }
+        .village-page label {
+          display: block;
+          margin-bottom: 15px;
+          color: #4a453c;
+          font-weight: 600;
+        }
+        .village-page label span {
+          display: block;
+          margin-bottom: 8px;
+        }
+        .village-page input,
+        .village-page textarea,
+        .village-page select {
+          display: block;
+          width: 100%;
+          box-sizing: border-box;
+          margin-top: 7px;
+          padding: 12px 14px;
+          border: 1px solid #d8cbb7;
+          border-radius: 10px;
+          background: #fffdf8;
+          color: #403b32;
+          font: inherit;
+        }
+        .village-page textarea { resize: vertical; }
+        .village-page input:focus,
+        .village-page textarea:focus,
+        .village-page select:focus {
+          outline: 2px solid rgba(104,118,83,.25);
+          border-color: #687653;
+        }
+        .village-page > div.mt-8 {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 9px;
+          margin-top: 30px;
+          padding: 8px;
+          border: 1px solid #ded3bf;
+          border-radius: 15px;
+          background: #eee7d9;
+        }
+        .village-page > div.mt-8 button {
+          min-height: 40px;
+          border-color: transparent;
+          background: transparent;
+          color: #5c594e;
+          padding: 8px 16px;
+        }
+        .village-page > div.mt-8 button:hover:not(:disabled) {
+          background: rgba(255,250,241,.8);
+          color: #403b32;
+          box-shadow: none;
+          transform: none;
+        }
+        .village-page > div.mt-8 button[class*="bg-green-800"] {
+          background: #687653;
+          color: #fffaf1;
+        }
+        .village-page section {
+          display: grid;
+          gap: 20px;
+          margin-top: 22px;
+        }
+        .village-page article {
+          padding: 25px 27px;
+          border: 1px solid #ded3bf;
+          border-radius: 20px;
+          background: #fffaf1;
+          box-shadow: 0 8px 24px rgba(67,55,39,.06);
+        }
+        .village-page article h2 {
+          margin: 18px 0 8px;
+          color: #403b32;
+          font-family: Georgia, "Times New Roman", serif;
+          font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+          line-height: 1.3;
+        }
+        .village-page article p {
+          line-height: 1.65;
+        }
+        .village-page article > div:first-child span {
+          display: inline-flex;
+          align-items: center;
+          padding: 6px 11px;
+          border-radius: 999px;
+          background: #eee9dc;
+          color: #5c6048;
+          font-size: .86rem;
+          font-weight: 650;
+        }
+        .village-page article > div:first-child > span {
+          background: #e7eadf;
+          color: #4d5b3e;
+        }
+        .village-page article > div.mt-5 {
+          margin-top: 22px;
+          padding-top: 17px;
+          border-top: 1px solid #e6ddce;
+        }
+        .village-page article > div.mt-5 p:first-child {
+          color: #4d5b3e;
+        }
+        .village-page article button {
+          margin-top: 14px;
+        }
+        .village-page article button[class*="border-red"] {
+          border-color: #c98d78;
+          background: #fff5ef;
+          color: #995239;
+        }
+        .village-page article button[class*="border-red"]:hover:not(:disabled) {
+          background: #f7e5dc;
+          color: #80432f;
+        }
+        .village-page article button[class*="border"] {
+          border-color: #cfc4b2;
+          background: #f4eddf;
+          color: #4d5b3e;
+        }
+        .village-page article button[class*="border"]:hover:not(:disabled) {
+          background: #e8e4d5;
+          color: #403b32;
+        }
+        .village-page > p:last-child {
+          margin-top: 30px;
+        }
+        .village-page a {
+          color: #596746;
+          font-weight: 650;
+          text-decoration-color: #a7ad95;
+          text-underline-offset: 4px;
+        }
+        @media (max-width: 640px) {
+          .village-page {
+            width: min(100% - 28px, 1080px);
+            padding: 30px 0 44px;
+          }
+          .village-page form,
+          .village-page article {
+            padding: 19px;
+            border-radius: 16px;
+          }
+          .village-page > div.mt-8 button {
+            flex: 1 1 auto;
+          }
+        }
+      `}</style>
       <h1 className="text-3xl font-bold">La place du village 🌱</h1>
 
       <p className="mt-3 text-gray-600">
@@ -780,10 +990,10 @@ export default function PlaceDuVillagePage() {
                     {post.category === "service" && isRequest && (
                       <div className="mt-3 space-y-1">
                         <p>
-                          **Personnes recherchées :** {post.people_needed}
+                          <strong>Personnes recherchées :</strong> {post.people_needed}
                         </p>
                         <p>
-                          **Durée estimée :** {post.duration_hours} heure(s)
+                          <strong>Durée estimée :</strong> {post.duration_hours} heure(s)
                         </p>
                       </div>
                     )}
